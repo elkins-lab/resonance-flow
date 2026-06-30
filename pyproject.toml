@@ -34,6 +34,7 @@ dev = [
     "pytest-cov",
     "hypothesis",
     "ruff",
+    "pre-commit",
     "mypy",
     "mkdocs",
     "mkdocs-material",
@@ -86,7 +87,7 @@ ignore = [
 known-first-party = ["resonance_flow"]
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.12"
 warn_return_any = true
 warn_unused_configs = true
 disallow_untyped_defs = true

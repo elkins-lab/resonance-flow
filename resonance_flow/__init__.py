@@ -1,3 +1,5 @@
+import importlib.metadata
+
 from resonance_flow.losses import calculate_pseudo_torsions as calculate_pseudo_torsions
 from resonance_flow.losses import calculate_rdcs as calculate_rdcs
 from resonance_flow.losses import estimate_nh_proxy_vectors as estimate_nh_proxy_vectors
@@ -12,4 +14,7 @@ from resonance_flow.model import (
     TransformerCoordinatePredictor as TransformerCoordinatePredictor,
 )
 
-__version__ = "0.1.2"
+try:
+    __version__ = importlib.metadata.version("resonance-flow")
+except importlib.metadata.PackageNotFoundError:  # pragma: no cover
+    __version__ = "unknown"  # pragma: no cover

@@ -1,8 +1,8 @@
 # 🧬 Resonance-Flow: Differentiable Protein Structure Prediction with NMR Self-Correction
 
-[![Tests](https://github.com/elkins/resonance-flow/actions/workflows/test.yml/badge.svg)](https://github.com/elkins/resonance-flow/actions/workflows/test.yml)
-[![Docs](https://github.com/elkins/resonance-flow/actions/workflows/docs.yml/badge.svg)](https://github.com/elkins/resonance-flow/actions/workflows/docs.yml)
-[![codecov](https://codecov.io/gh/elkins/resonance-flow/branch/main/graph/badge.svg)](https://codecov.io/gh/elkins/resonance-flow)
+[![Tests](https://github.com/elkins-lab/resonance-flow/actions/workflows/test.yml/badge.svg)](https://github.com/elkins-lab/resonance-flow/actions/workflows/test.yml)
+[![Docs](https://github.com/elkins-lab/resonance-flow/actions/workflows/docs.yml/badge.svg)](https://github.com/elkins-lab/resonance-flow/actions/workflows/docs.yml)
+[![codecov](https://codecov.io/gh/elkins-lab/resonance-flow/branch/main/graph/badge.svg)](https://codecov.io/gh/elkins-lab/resonance-flow)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Documentation](https://img.shields.io/badge/docs-mkdocs--material-blue.svg)](https://elkins-lab.github.io/resonance-flow/)
 [![PyPI version](https://img.shields.io/pypi/v/resonance-flow)](https://pypi.org/project/resonance-flow/)
@@ -59,7 +59,7 @@ pip install resonance-flow
 For development (includes linting, type-checking, testing, and docs):
 
 ```bash
-git clone https://github.com/elkins/resonance-flow.git
+git clone https://github.com/elkins-lab/resonance-flow.git
 cd resonance-flow
 pip install -e ".[dev]"
 ```
@@ -134,10 +134,10 @@ Experience **Resonance-Flow** directly in your browser via Google Colab. These i
 
 | Tutorial | Difficulty | Time | Action |
 | :--- | :--- | :--- | :--- |
-| **Self-Correction Demo** | ⭐ Beginner | 15 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins/resonance-flow/blob/main/examples/interactive_tutorials/self_correction_demo.ipynb) |
-| **Biophysical Constraints** | ⭐ Beginner | 15 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins/resonance-flow/blob/main/examples/interactive_tutorials/biophysical_constraints.ipynb) |
-| **Differentiable NMR** | ⭕ Intermediate | 25 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins/resonance-flow/blob/main/examples/interactive_tutorials/differentiable_nmr.ipynb) |
-| **Transformer-to-Coords** | 🏔️ Advanced | 30 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins/resonance-flow/blob/main/examples/interactive_tutorials/transformer_to_coords.ipynb) |
+| **Self-Correction Demo** | ⭐ Beginner | 15 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/resonance-flow/blob/main/examples/interactive_tutorials/self_correction_demo.ipynb) |
+| **Biophysical Constraints** | ⭐ Beginner | 15 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/resonance-flow/blob/main/examples/interactive_tutorials/biophysical_constraints.ipynb) |
+| **Differentiable NMR** | ⭕ Intermediate | 25 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/resonance-flow/blob/main/examples/interactive_tutorials/differentiable_nmr.ipynb) |
+| **Transformer-to-Coords** | 🏔️ Advanced | 30 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/elkins-lab/resonance-flow/blob/main/examples/interactive_tutorials/transformer_to_coords.ipynb) |
 
 ---
 
@@ -208,11 +208,11 @@ MIT © George Elkins
 
 Resonance-Flow is the most complete end-to-end model in this ecosystem, depending on:
 
-- [diff-biophys](https://github.com/elkins/diff-biophys) — Differentiable RDC, NOE, bond-length, and clash kernels
-- [synth-nmr](https://github.com/elkins/synth-nmr) — NMR parameter libraries (chemical shifts, Karplus, RDC)
-- [synth-pdb](https://github.com/elkins/synth-pdb) — Protein structure data generation
-- [torsion-tuner](https://github.com/elkins/torsion-tuner) — Single-structure refinement using similar torsion-space kinematics
-- [diff-ensemble](https://github.com/elkins/diff-ensemble) — Ensemble counterpart for IDPs
+- [diff-biophys](https://github.com/elkins-lab/diff-biophys) — Differentiable RDC, NOE, bond-length, and clash kernels
+- [synth-nmr](https://github.com/elkins-lab/synth-nmr) — NMR parameter libraries (chemical shifts, Karplus, RDC)
+- [synth-pdb](https://github.com/elkins-lab/synth-pdb) — Protein structure data generation
+- [torsion-tuner](https://github.com/elkins-lab/torsion-tuner) — Single-structure refinement using similar torsion-space kinematics
+- [diff-ensemble](https://github.com/elkins-lab/diff-ensemble) — Ensemble counterpart for IDPs
 
 ---
 
@@ -223,7 +223,7 @@ Resonance-Flow is the most complete end-to-end model in this ecosystem, dependin
   author  = {Elkins, George},
   title   = {Resonance-Flow: Differentiable protein structure prediction with NMR self-correction},
   year    = {2026},
-  url     = {https://github.com/elkins/resonance-flow},
-  version = {0.1.0}
+  url     = {https://github.com/elkins-lab/resonance-flow},
+  version = {0.1.3}
 }
 ```

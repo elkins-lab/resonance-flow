@@ -8,6 +8,7 @@ under a variety of edge cases.
 
 import jax
 import jax.numpy as jnp
+import pytest
 
 from resonance_flow.losses import estimate_nh_proxy_vectors, get_steric_clash_loss
 
@@ -33,19 +34,19 @@ def test_nh_proxy_vectors_are_unit_length() -> None:
     )
 
 
-def test_nh_proxy_vectors_output_shape() -> None:
+@pytest.mark.parametrize("seq_len", [4, 8, 16, 32])
+def test_nh_proxy_vectors_output_shape(seq_len: int) -> None:
     """
     For N Cα atoms, estimate_nh_proxy_vectors must return exactly N-2 vectors.
     This matches the number of interior residues (indices 1 … N-2 inclusive)
     for which both neighbouring Cα positions are available.
     """
-    for seq_len in [4, 8, 16, 32]:
-        ca_coords = jax.random.normal(jax.random.PRNGKey(seq_len), (seq_len, 3))
-        proxies = estimate_nh_proxy_vectors(ca_coords)
-        assert proxies.shape == (
-            seq_len - 2,
-            3,
-        ), f"seq_len={seq_len}: expected ({seq_len - 2}, 3), got {proxies.shape}"
+    ca_coords = jax.random.normal(jax.random.PRNGKey(seq_len), (seq_len, 3))
+    proxies = estimate_nh_proxy_vectors(ca_coords)
+    assert proxies.shape == (
+        seq_len - 2,
+        3,
+    ), f"seq_len={seq_len}: expected ({seq_len - 2}, 3), got {proxies.shape}"
 
 
 def test_nh_proxy_vectors_gradient_flows() -> None:

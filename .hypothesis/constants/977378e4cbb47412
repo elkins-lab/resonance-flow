@@ -1,0 +1,4 @@
+# file: /Volumes/MacMiniExternalStorage/nmr/resonance-flow/resonance_flow/train.py
+# hypothesis_version: 6.148.7
+
+[0.001, 0.01, 1.5, 10.0, 101, '__main__', 'dropout', 'params']

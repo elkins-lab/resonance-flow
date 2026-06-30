@@ -16,17 +16,18 @@ def test_periodic_boundary_conditions() -> None:
     atom_radii = jnp.array([1.0, 1.0])  # Radii sum = 2.0
 
     loss = loss_fn(positions, atom_radii)
-    assert loss > 0.0, f"Expected collision across PBC boundary, got loss {loss}"
+    # Distance = 0.2, Radii sum = 2.0 -> Overlap = 1.8
+    # Loss = (1.8^2) / 2 * 2 (both directions) = 3.24
+    assert jnp.isclose(loss, 3.24, atol=1e-5), (
+        f"Expected exact PBC collision loss of 3.24, got {loss}"
+    )
 
     # Gradients point in the direction that *increases* the loss.
-    # Atom 0 at 0.1: moving it more negative (toward 0 then wrapping to 10)
-    # increases the cross-boundary distance, so grad[0,0] < 0.
-    # Atom 1 at 9.9: moving it more positive (toward 10 then wrapping to 0)
-    # increases the cross-boundary distance, so grad[1,0] > 0.
+    # d(Loss)/d(x0) = -3.6, d(Loss)/d(x1) = 3.6
     grad_fn = jax.grad(loss_fn)
     grads = grad_fn(positions, atom_radii)
-    assert grads[0, 0] < 0.0
-    assert grads[1, 0] > 0.0
+    assert jnp.isclose(grads[0, 0], -3.6, atol=1e-5)
+    assert jnp.isclose(grads[1, 0], 3.6, atol=1e-5)
     print("PBC steric clash test passed!")
 
 

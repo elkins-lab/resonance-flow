@@ -1,0 +1,4 @@
+# file: /Volumes/MacMiniExternalStorage/nmr/resonance-flow/resonance_flow/model.py
+# hypothesis_version: 6.148.7
+
+[0.001, 0.02, 0.1, 128, 512, 'pos_embedding']

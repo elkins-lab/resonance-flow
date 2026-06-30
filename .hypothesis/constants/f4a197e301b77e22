@@ -1,0 +1,4 @@
+# file: /Volumes/MacMiniExternalStorage/nmr/resonance-flow/resonance_flow/losses.py
+# hypothesis_version: 6.148.7
+
+[0.0, 1e-10, 1e-08, 1e-05, 2.0, 3.8, 180.0, 21700.0]

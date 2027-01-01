@@ -107,7 +107,6 @@ module = [
     "jaxlib.*",
     "flax.*",
     "optax.*",
-    "jax_md.*",
     "numpy.*",
     "hypothesis.*",
 ]

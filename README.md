@@ -21,7 +21,7 @@
 - **Saupe Tensor RDC Loss** — Differentiable least-squares fitting of the alignment tensor at every forward pass (Bax & Tjandra 1997; Cornilescu et al. 1998).
 - **NOE Distance Restraints** — Flat-bottomed harmonic penalty on upper-bound violations, the primary 3D information source in protein NMR (Wüthrich 1986; Güntert et al. 1997).
 - **Biophysically Correct Geometry** — Bond length loss calibrated to the canonical Cα–Cα distance of 3.80 Å (Engh & Huber 1991).
-- **Differentiable Steric Clash** — Harmonic atom-overlap penalty with optional AMBER/CHARMM-style 1-2/1-3 bonded exclusions, powered by `jax-md`.
+- **Differentiable Steric Clash** — Harmonic atom-overlap penalty with optional AMBER/CHARMM-style 1-2/1-3 bonded exclusions, written directly in JAX.
 - **RDC Quality Metric** — Built-in Q-factor and Q_free cross-validation (Cornilescu et al. 1998; Clore & Garrett 1999) for structural validation without additional tooling.
 - **Backbone Conformational Checks** — Pseudo-torsion angle calculation (Oldfield & Hubbard 1994) to verify secondary structure plausibility in Cα-only models.
 - **PBC Support** — Periodic boundary conditions for simulation-box contexts.
@@ -64,7 +64,7 @@ cd resonance-flow
 pip install -e ".[dev]"
 ```
 
-**Requirements:** Python 3.10+, JAX ≥ 0.4, Flax, Optax, jax-md, NumPy.
+**Requirements:** Python 3.10+, JAX, Flax, Optax, NumPy.
 
 ---
 
@@ -143,7 +143,7 @@ Experience **Resonance-Flow** directly in your browser via Google Colab. These i
 
 ## 🔬 Scientific Basis
 
-All loss functions and validation metrics are grounded in published, peer-reviewed NMR methodology:
+The loss functions and validation metrics are grounded in published, peer-reviewed NMR methodology. The one exception is the Cα-only N-H proxy, a convenience heuristic with no literature backing — see [Theory](docs/theory.md) before reading anything physical into it.
 
 | Loss / Metric | Scientific Basis |
 |---|---|
@@ -151,9 +151,9 @@ All loss functions and validation metrics are grounded in published, peer-review
 | RDC Q-factor | Cornilescu et al., *JACS* 1998; Clore & Garrett, *JACS* 1999 |
 | NOE distance restraints | Wüthrich, *NMR of Proteins and Nucleic Acids* 1986; Güntert et al., *J. Mol. Biol.* 1997 |
 | Cα–Cα bond distance (3.8 Å) | Engh & Huber, *Acta Crystallogr. A* 1991 |
-| N-H proxy vectors | Zweckstetter & Bax, *JACS* 2000 |
+| N-H proxy vectors | Heuristic Cα-only coarse-graining — see [Theory](docs/theory.md) for its limitations |
 | Bonded exclusion (1-2/1-3) | Cornell et al. (AMBER), *JACS* 1995; MacKerell et al. (CHARMM), *J. Phys. Chem. B* 1998 |
-| d_max = 21 700 Hz | Ottiger & Bax, *JACS* 1998 |
+| d_max = 21 700 Hz (¹⁵N–¹H, field-independent) | Ottiger & Bax, *JACS* 1998 |
 
 ---
 

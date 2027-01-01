@@ -54,9 +54,9 @@ def train_step(
         l_bond = bond_loss_fn(c)
 
         # Estimate backbone N-H proxy vectors from Cα positions using the
-        # anti-parallel virtual-bond approximation (Zweckstetter & Bax,
-        # J. Am. Chem. Soc. 2000).  A full-atom model should supply true
-        # N-H internuclear vectors here instead.
+        # anti-parallel virtual-bond approximation.  This is a heuristic
+        # coarse-graining, not a real N-H direction: a full-atom model should
+        # supply true N-H internuclear vectors here instead.
         nh_proxy = estimate_nh_proxy_vectors(c)  # shape (seq_len-2, 3)
         l_rdc = rdc_loss(nh_proxy, measured_rdcs)
 

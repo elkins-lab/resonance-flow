@@ -20,7 +20,7 @@ pip install resonance-flow
 For development:
 
 ```bash
-git clone https://github.com/elkins/resonance-flow.git
+git clone https://github.com/elkins-lab/resonance-flow.git
 cd resonance-flow
 pip install -e ".[dev]"
 ```
@@ -76,13 +76,16 @@ print(rdc_loss(nh_vectors, measured_rdc))
 print(rdc_q_factor(nh_vectors, measured_rdc))
 
 # N-H proxy vectors from Cα coordinates (Cα-only models)
-ca_coords = jnp.ones((8, 3))  # replace with real coordinates
-nh_proxy  = estimate_nh_proxy_vectors(ca_coords)  # shape (6, 3)
+# An extended Cα trace; replace with real coordinates.
+ca_coords = jnp.stack([jnp.arange(8.0) * 3.8, jnp.zeros(8), jnp.zeros(8)], axis=1)
+nh_proxy  = estimate_nh_proxy_vectors(ca_coords)  # shape (6, 3), unit vectors
 
 # NOE upper-bound distance restraints
-noe_pairs    = jnp.array([[0, 2], [1, 3]])
-upper_bounds = jnp.array([5.0, 5.0])
-print(noe_upper_bound_loss(positions, noe_pairs[:1], upper_bounds[:1]))
+noe_positions = jnp.array([[0.0, 0.0, 0.0], [3.0, 0.0, 0.0],
+                           [4.5, 0.0, 0.0], [6.0, 0.0, 0.0]])
+noe_pairs     = jnp.array([[0, 2], [1, 3]])  # d = 4.5 Å and 3.0 Å
+upper_bounds  = jnp.array([5.0, 5.0])        # both satisfied
+print(noe_upper_bound_loss(noe_positions, noe_pairs, upper_bounds))  # 0.0
 ```
 
 ---
@@ -104,4 +107,3 @@ print(noe_upper_bound_loss(positions, noe_pairs[:1], upper_bounds[:1]))
 - [Theory](theory.md) — Mathematical derivations and literature references
 - [API Reference — Losses](api/losses.md) — All loss functions and helpers
 - [API Reference — Model](api/model.md) — `TransformerCoordinatePredictor`
-- [API Reference — Training](api/train.md) — Training loop utilities

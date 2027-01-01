@@ -47,6 +47,16 @@ dev = [
     "twine",
 ]
 
+# The published package supports Python 3.10 (see requires-python above, and the
+# CI matrix). The development lockfile, however, resolves only for 3.11+: the
+# dev toolchain's transitive deps have no patched release that still supports
+# 3.10 — every filelock >= 4.2.1 requires >= 3.11, so a 3.10 resolution branch
+# can only pin filelock 4.1.0, which carries open advisories. Installing the
+# library itself on 3.10 is unaffected; only `uv sync` for development needs
+# 3.11+.
+[tool.uv]
+environments = ["python_version >= '3.11'"]
+
 [tool.setuptools.packages.find]
 include = ["resonance_flow*"]
 

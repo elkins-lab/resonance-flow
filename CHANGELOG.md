@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security
+- Constrained the lockfile's resolution to Python 3.11+ (`[tool.uv] environments`), clearing 56 further advisories on `filelock` and `virtualenv`. Relocking for the project's full 3.10+ range had introduced a Python 3.10 resolution branch, and every patched `filelock` (>= 4.2.1) requires Python >= 3.11, so that branch could only pin the vulnerable 4.1.0. The published package still supports 3.10 and CI still tests it; only `uv sync` for development now requires 3.11+.
 - Relocked `uv.lock` to clear seven Dependabot advisories: certifi 2026.6.17 → 2026.11.20 (critical, GHSA-6q48-6c7w-9gw2), urllib3 2.7.0 → 2.8.1 (GHSA-8988-9cw3-xx77, GHSA-vxq7-64xx-v4gw, GHSA-gh4c-6fx4-qh6g), msgpack 1.2.1 → 1.2.4 (GHSA-j586-36cw-2gc2), mkdocs-material 9.7.6 → 9.8.3 (GHSA-xvg9-69gf-fjrf) and pymdown-extensions 11.0 → 14.1 (GHSA-gm37-52c6-37mw). All are development and documentation dependencies; none ship in the installed package.
 - mkdocstrings 1.0.4 → 1.0.8 and mkdocstrings-python 2.0.5 → 2.0.12, required by the pymdown-extensions upgrade: pymdown-extensions 14 changed `Highlight.__init__`, which breaks the docs build on older mkdocstrings.
 

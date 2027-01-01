@@ -75,21 +75,29 @@ pip install -e ".[dev]"
 ```python
 from resonance_flow.train import main
 
-state = main(num_steps=100)
-# Step   0 | Total Loss: 12.3421 | Steric: 0.0012 | Bond: 1.2034 | RDC: 0.0087
-# Step  10 | Total Loss:  4.1823 | ...
-# Step 100 | Total Loss:  0.0031 | ...
+state = main(num_steps=101)
+# Starting ResonanceFlow training loop (101 steps)...
+# Step   0 | Total Loss: 547.4066 | Steric: 403.4201 | Bond: 14.3906 | RDC: 0.0806
+# Step  10 | Total Loss:  42.8760 | Steric:  34.1221 | Bond:  0.8754 | RDC: 0.0000
+# Step 100 | Total Loss:  17.2939 | Steric:  13.4297 | Bond:  0.3796 | RDC: 0.0687
 ```
+
+This is a small, deliberately under-constrained demo — a 10-residue toy
+sequence with synthetic RDCs — so the loss falls steeply and then plateaus
+rather than converging to zero. Exact values vary slightly with JAX version
+and platform.
 
 ### Use individual loss functions
 
 ```python
+import jax
 import jax.numpy as jnp
 from resonance_flow import (
     get_steric_clash_loss,
     get_bond_length_loss,
     rdc_loss,
     rdc_q_factor,
+    rdc_q_free,
     noe_upper_bound_loss,
     estimate_nh_proxy_vectors,
 )
@@ -112,7 +120,7 @@ measured_rdc = jnp.array([10., -5., 2., 0., 4., 8.])
 rdc_loss(nh_vecs, measured_rdc)          # → scalar MSE
 
 # ── RDC Q-factor (structure quality; Q ≤ 0.20 = high quality) ───────────────
-rdc_q_factor(nh_vecs, measured_rdc)      # → 0 – 1 (lower is better)
+rdc_q_factor(nh_vecs, measured_rdc)      # → lower is better (can exceed 1)
 train_mask = jnp.array([True, True, True, False, False, False])
 rdc_q_free(nh_vecs, measured_rdc, train_mask)  # → Q-factor on held-out data
 
@@ -121,9 +129,11 @@ ca_coords = jax.random.normal(jax.random.PRNGKey(0), (10, 3))
 nh_proxy  = estimate_nh_proxy_vectors(ca_coords)   # → (8, 3) unit vectors
 
 # ── NOE upper-bound distance restraints (Wüthrich 1986) ─────────────────────
-noe_pairs    = jnp.array([[0, 2], [1, 3]])
-upper_bounds = jnp.array([5.0, 4.5])
-noe_upper_bound_loss(positions, noe_pairs[:1], upper_bounds[:1])  # → 0.0
+noe_positions = jnp.array([[0.0, 0.0, 0.0], [3.0, 0.0, 0.0],
+                           [4.5, 0.0, 0.0], [6.0, 0.0, 0.0]])
+noe_pairs     = jnp.array([[0, 2], [1, 3]])   # d = 4.5 Å and 3.0 Å
+upper_bounds  = jnp.array([5.0, 4.5])         # both satisfied
+noe_upper_bound_loss(noe_positions, noe_pairs, upper_bounds)   # → 0.0
 ```
 
 ---

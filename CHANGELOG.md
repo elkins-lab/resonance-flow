@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Packaging**: the build backend now requires `setuptools>=77`. The project uses a PEP 639 SPDX `license = "MIT"` string, which setuptools 61–76 rejects with a configuration error, so the declared `setuptools>=61.0` floor could not build the package.
+- The README and docs quick-start snippets now run as written: `jax` is imported where it is used, `rdc_q_free` is imported before use, and the NOE example no longer indexes past the end of its coordinate array (JAX silently clamps such indices).
+- The README's training-demo output is now the actual output of `main()` instead of invented numbers that suggested convergence to ~0.
+- Removed the documentation link to the non-existent `docs/api/train.md`, and pointed the development clone URL at the `elkins-lab` organization.
+- All four tutorial Colab badges pointed at `github/elkins/...` and were dead; they now point at `elkins-lab`.
+- The tutorials that `import py3Dmol` now install it in their Colab setup cell; the unused `diff-biophys` and `biotite` installs were dropped.
+- `self_correction_demo.ipynb` used all-zero RDCs, which made the Saupe fit trivial and the RDC loss an exact no-op with zero gradient. It now fits synthetic RDCs back-calculated from an ideal α-helix.
+- `biophysical_constraints.ipynb` plotted a hand-derived steric curve that was a factor of two shallower than the implemented per-pair penalty; it now evaluates the loss function itself.
+- Removed a stray module-level `...` in `resonance_flow/train.py`.
+- `tests/` is now a package, so the `tests.*` mypy override (`disallow_untyped_defs = false`) actually applies; previously it silently matched nothing.
 - **Citation**: Zweckstetter & Bax, *JACS* 2000, **122**, 3791 was cited in the README, the theory page, `losses.py` and `train.py` as the basis for the Cα-only N-H proxy vectors. That paper is the PALES work on predicting steric alignment from molecular shape (confirmed via Crossref); it says nothing about deriving N-H vectors from Cα positions. The citation is removed and the proxy is now described as the heuristic it is.
 - **Citation**: Oldfield & Hubbard, "Analysis of Cα geometry in protein structures", is *Proteins* **18**, 324-337 (1994), not *Proteins* **19**, 366.
 - Removed the claim that d_max is specific to 600 MHz. A dipolar coupling constant depends only on the gyromagnetic ratios and r^-3, not on the spectrometer field. The docs now also note that the conventional ¹⁵N-¹H value is negative and that the positive default sign-flips the components `fit_saupe_tensor` returns.
@@ -16,8 +26,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed all claims that the steric clash loss and PBC support are "powered by `jax-md`". jax-md is not a dependency, is never imported, and PBC is implemented directly in JAX with the minimum-image convention. Dropped the leftover `jax_md.*` mypy override.
 
 ### Added
+- CI now tests Python 3.10, which `requires-python` has always advertised but the matrix never covered.
+- Trove classifiers for Python 3.13 and 3.14, both already tested in CI.
+- `build` and `twine` in the `dev` extra — `publish.sh` needs both.
 - Documented the rank-deficiency failure mode of the Saupe fit: fewer than five independent vector orientations (a collapsed or collinear Cα trace) makes the solve reproduce the data exactly, so `rdc_loss` returns ~0 with a zero gradient — a silent no-op rather than a good fit.
 - Documented that the leading 1/2 in the steric loss cancels pair double-counting and does not halve the per-pair penalty.
+
+### Changed
+- CI reports the resolved NumPy and JAX versions, so each matrix leg shows what it actually tested (installing the project resolves JAX, which can replace the pinned NumPy).
+- Removed the Hugging Face cache steps from CI; the project has no Hugging Face dependency.
+- Dropped the unused `scripts.*` and `examples.*` mypy overrides.
 
 ## [0.1.4] - 2026-12-31
 

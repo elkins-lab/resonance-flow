@@ -13,8 +13,6 @@ from resonance_flow.losses import (
 )
 from resonance_flow.model import TransformerCoordinatePredictor
 
-...
-
 
 def create_train_state(
     rng: jax.Array, model: TransformerCoordinatePredictor, learning_rate: float = 1e-3

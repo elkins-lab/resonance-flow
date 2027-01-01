@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Relocked `uv.lock` to clear seven Dependabot advisories: certifi 2026.6.17 → 2026.11.20 (critical, GHSA-6q48-6c7w-9gw2), urllib3 2.7.0 → 2.8.1 (GHSA-8988-9cw3-xx77, GHSA-vxq7-64xx-v4gw, GHSA-gh4c-6fx4-qh6g), msgpack 1.2.1 → 1.2.4 (GHSA-j586-36cw-2gc2), mkdocs-material 9.7.6 → 9.8.3 (GHSA-xvg9-69gf-fjrf) and pymdown-extensions 11.0 → 14.1 (GHSA-gm37-52c6-37mw). All are development and documentation dependencies; none ship in the installed package.
+- mkdocstrings 1.0.4 → 1.0.8 and mkdocstrings-python 2.0.5 → 2.0.12, required by the pymdown-extensions upgrade: pymdown-extensions 14 changed `Highlight.__init__`, which breaks the docs build on older mkdocstrings.
+
 ### Fixed
 - **Packaging**: the build backend now requires `setuptools>=77`. The project uses a PEP 639 SPDX `license = "MIT"` string, which setuptools 61–76 rejects with a configuration error, so the declared `setuptools>=61.0` floor could not build the package.
 - The README and docs quick-start snippets now run as written: `jax` is imported where it is used, `rdc_q_free` is imported before use, and the NOE example no longer indexes past the end of its coordinate array (JAX silently clamps such indices).

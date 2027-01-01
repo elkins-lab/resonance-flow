@@ -97,7 +97,7 @@ print(noe_upper_bound_loss(noe_positions, noe_pairs, upper_bounds))  # 0.0
 | **Differentiable constraints** | Every loss term is a JAX-traceable function — gradients flow directly into model weights |
 | **Saupe tensor fitting** | The RDC alignment tensor is fit at every forward pass via `jnp.linalg.lstsq` (SVD) |
 | **Cα-only model** | The Transformer predicts one coordinate per residue; N-H proxy vectors approximate amide orientations |
-| **PBC support** | Steric clash loss supports periodic boundary conditions via `jax-md` |
+| **PBC support** | Steric clash loss supports periodic boundary conditions via the minimum-image convention |
 | **Bonded exclusion** | Standard AMBER/CHARMM 1-2 (and 1-3) pair exclusions available via `exclude_bonded_range` |
 
 ---

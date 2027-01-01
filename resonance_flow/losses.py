@@ -91,13 +91,19 @@ def estimate_nh_proxy_vectors(ca_coords: jax.Array) -> jax.Array:
     Estimates backbone N-H proxy vectors from Cα coordinates.
 
     Uses the anti-parallel virtual-bond approximation: for each interior
-    residue i the proxy N-H direction is taken as the unit vector from
-    Cα(i+1) to Cα(i-1), which is roughly anti-parallel to the local
-    backbone tangent and correlates with the amide N-H orientation in
-    both α-helices and β-strands.  This is a standard Cα-only coarse-
-    graining strategy for alignment tensor calculations (see Zweckstetter &
-    Bax, J. Am. Chem. Soc. 2000, for the geometric relationship between
-    Cα positions and alignment-frame vectors).
+    residue i the proxy direction is taken as the unit vector from
+    Cα(i+1) to Cα(i-1), which is anti-parallel to the local backbone
+    tangent.
+
+    This is a heuristic coarse-graining, NOT a reconstruction of the N-H
+    bond direction.  The proxy bears a fixed but non-parallel geometric
+    relationship to the true amide N-H vector within a given regular
+    secondary structure, and in a β-strand the real N-H vectors alternate
+    roughly perpendicular to the strand axis, so the proxy does not track
+    them at all.  The fitted alignment tensor absorbs part of this
+    systematic rotation, which is what makes the proxy usable as a training
+    signal — but Q-factors computed from proxy vectors are not comparable
+    to literature Q values derived from true N-H vectors.
 
     Note: for full-atom models, real N–H internuclear vectors should be
     supplied directly to rdc_loss instead of using this approximation.
@@ -163,10 +169,23 @@ def fit_saupe_tensor(
     """
     Fits the Saupe alignment tensor (5 components) to vectors and RDCs.
 
+    The fit needs at least five vectors spanning five independent
+    orientations.  For a degenerate structure (e.g. a collinear Cα trace)
+    the design matrix is rank-deficient, the truncated SVD solve reproduces
+    the data exactly, and the caller sees a zero residual with a zero
+    gradient — a silent no-op rather than a good fit.
+
+    Note: d_max is a dipolar coupling constant, set by the gyromagnetic
+    ratios and r^-3 alone; it does not depend on the spectrometer field.
+    The conventional 15N-1H value is negative (gamma_N < 0); the positive
+    default used here cancels between fitting and back-calculation, so it
+    does not affect residuals or Q-factors, but it sign-flips the returned
+    components relative to the usual convention.
+
     Args:
         predicted_vectors: (N, 3) internuclear vectors.
         measured_rdcs: (N,) experimental RDC values in Hz.
-        d_max: Maximum dipolar coupling constant (Hz).
+        d_max: Dipolar coupling constant (Hz) for the internuclear pair.
 
     Returns:
         (5,) array containing the independent components of the Saupe tensor
@@ -207,8 +226,11 @@ def rdc_loss(
     predicted_vectors: jax.Array, measured_rdcs: jax.Array, d_max: float = 21700.0
 ) -> jax.Array:
     """
-    Scientifically correct RDC loss using Saupe tensor fitting.
+    RDC loss based on Saupe tensor fitting.
     Fits the alignment tensor to the structure, then calculates the residual.
+
+    Returns ~0 with a zero gradient for structures whose vectors do not span
+    five independent orientations; see fit_saupe_tensor.
 
     References:
         Bax & Tjandra, J. Biomol. NMR, 1997.

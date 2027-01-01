@@ -25,8 +25,12 @@ The total loss sums over all non-excluded pairs:
 $$\mathcal{L}_{steric} = \frac{1}{2} \sum_{i \neq j,\; |i-j|>k} o_{ij}^2$$
 
 where $k$ is the `exclude_bonded_range` parameter (0 = self only;
-1 = AMBER 1-2 exclusion; 2 = 1-2 and 1-3 exclusion). Periodic boundary
-conditions are supported via `jax-md`.
+1 = AMBER 1-2 exclusion; 2 = 1-2 and 1-3 exclusion). Note that the sum runs
+over *ordered* pairs, so the leading $\tfrac{1}{2}$ cancels the
+double-counting: the penalty for a single clashing pair is $o_{ij}^2$, not
+$o_{ij}^2/2$. Periodic boundary conditions are handled directly in JAX with
+the minimum-image convention, which assumes the box edge exceeds twice the
+largest interaction range.
 
 ---
 
@@ -63,17 +67,36 @@ symmetric $3 \times 3$ tensor with five independent components
 (Saupe, *Z. Naturforsch.*, 1964). Writing $\mathbf{s} = [S_{xx}, S_{yy}, S_{xy}, S_{xz}, S_{yz}]^\top$,
 the equations for all $N$ bond vectors are the linear system $\mathbf{A}\mathbf{s} = \mathbf{D}$.
 
+> **On $D_{max}$**: the dipolar coupling constant depends only on the
+> gyromagnetic ratios and on $r^{-3}$, so it is **independent of the
+> spectrometer field**; the default $21\,700$ Hz corresponds to an
+> effective ¹⁵N–¹H bond length (Ottiger & Bax, *JACS*, 1998). The
+> conventional value is negative, since $\gamma_N < 0$. ResonanceFlow uses
+> $+21\,700$ throughout, which cancels between the fit and the
+> back-calculation and so does not affect the residual or the Q-factor —
+> but it does flip the sign of the components `fit_saupe_tensor` returns
+> relative to the usual convention.
+
 ### Differentiable Fitting
 
 ResonanceFlow fits $\mathbf{S}$ at every forward pass via the
-differentiable least-squares solver `jnp.linalg.lstsq` (SVD-based,
-with a ridge penalty $r_{cond} = 10^{-5}$ for stability). The loss is
-the MSE of the residual:
+differentiable least-squares solver `jnp.linalg.lstsq` (SVD-based;
+`rcond` $= 10^{-5}$ is the *relative singular-value cutoff* below which
+components are discarded — it is a truncation threshold, not a ridge
+penalty). The loss is the MSE of the residual:
 
 $$\mathcal{L}_{RDC} = \frac{1}{N}\sum_{i=1}^N \left(D_i^{calc} - D_i^{obs}\right)^2$$
 
 Gradient flow through the solver allows the model to learn backbone
 orientations that are consistent with the measured RDCs.
+
+> **Rank deficiency**: the fit has five free parameters, so it needs at
+> least five bond vectors spanning five independent orientations. A
+> degenerate structure — a collapsed or perfectly extended Cα trace, where
+> all proxy vectors are collinear — makes $\mathbf{A}$ rank-deficient; the
+> truncated solve then reproduces the data exactly and `rdc_loss` returns
+> ~0 with a zero gradient. This is a silent no-op, not a good fit, and it
+> is worth checking for when the RDC term fails to train.
 
 ### Quality Factor
 
@@ -94,10 +117,17 @@ uses the **anti-parallel virtual-bond approximation**:
 
 $$\hat{\mathbf{v}}_i^{proxy} = \frac{\mathbf{x}_{i-1} - \mathbf{x}_{i+1}}{\|\mathbf{x}_{i-1} - \mathbf{x}_{i+1}\|}$$
 
-This proxy correlates with the amide N-H orientation in both
-$\alpha$-helices and $\beta$-strands (Zweckstetter & Bax,
-*J. Am. Chem. Soc.*, 2000). A full-atom model should supply true N–H
-vectors directly to `rdc_loss`.
+This is a heuristic coarse-graining, not a reconstruction of the N–H
+bond. The proxy tracks the local chain direction, which bears a fixed but
+*non-parallel* geometric relationship to the amide N–H vector within a
+given regular secondary structure — and in a $\beta$-strand the true N–H
+vectors alternate roughly perpendicular to the strand axis, so the proxy
+does not follow them at all. In practice the fitted alignment tensor
+absorbs part of this systematic rotation, which is why the proxy is usable
+as a training signal; but Q-factors computed from proxy vectors are **not**
+comparable to literature Q values derived from true N–H vectors. A
+full-atom model should supply real N–H internuclear vectors directly to
+`rdc_loss`.
 
 ---
 
@@ -146,6 +176,5 @@ constraints but violates steric or folding laws.
 | Cornilescu, Marquardt, Ottiger & Bax, *JACS* **120**, 6836 (1998) | RDC Q-factor definition |
 | Clore & Garrett, *JACS* **121**, 9008 (1999) | Q_free cross-validation |
 | Güntert, Mumenthaler & Wüthrich, *J. Mol. Biol.* **273**, 283 (1997) | NOE restraint potential (CYANA) |
-| Zweckstetter & Bax, *JACS* **122**, 3791 (2000) | Cα-based N-H proxy vectors |
-| Ottiger & Bax, *JACS* **120**, 12334 (1998) | d_max for ¹⁵N-¹H at 600 MHz |
-| Oldfield & Hubbard, *Proteins* **19**, 366 (1994) | Cα pseudo-torsion distribution |
+| Ottiger & Bax, *JACS* **120**, 12334 (1998) | Effective N–H bond length behind d_max for ¹⁵N-¹H |
+| Oldfield & Hubbard, *Proteins* **18**, 324 (1994) | Cα pseudo-torsion distribution |

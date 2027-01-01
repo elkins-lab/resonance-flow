@@ -25,7 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `build` and `twine` in the `dev` extra — `publish.sh` needs both.
 
 ### Changed
-- CI pins NumPy again after installing the project (installing it could pull a different version) and reports the resolved NumPy/JAX versions.
+- CI reports the resolved NumPy and JAX versions, so each matrix leg shows what it actually tested (installing the project resolves JAX, which can replace the pinned NumPy).
 - Removed the Hugging Face cache steps from CI; the project has no Hugging Face dependency.
 - Dropped the unused `scripts.*` and `examples.*` mypy overrides.
 

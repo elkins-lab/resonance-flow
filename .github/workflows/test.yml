@@ -73,10 +73,11 @@ jobs:
           pip install "jax==${{ matrix.jax-version }}" "jaxlib==${{ matrix.jax-version }}"
         fi
         pip install -e ".[dev]"
-        # Re-pin: installing the project can pull a different NumPy.
-        pip install "numpy==${{ matrix.numpy-version }}"
       shell: bash
 
+    # Installing the project resolves JAX, which may in turn replace the NumPy
+    # pinned above; print what actually ended up installed so each matrix leg
+    # reports the versions it really tested.
     - name: Report resolved versions
       run: python -c "import numpy, jax; print('numpy', numpy.__version__, '| jax', jax.__version__)"
       shell: bash

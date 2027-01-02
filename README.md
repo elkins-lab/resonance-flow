@@ -64,7 +64,7 @@ cd resonance-flow
 pip install -e ".[dev]"
 ```
 
-**Requirements:** Python 3.10+, JAX, Flax, Optax, NumPy.
+**Requirements:** Python 3.11+, JAX, Flax, Optax, NumPy.
 
 ---
 
@@ -186,14 +186,7 @@ explosion and follows the convention recommended by Xiong et al. 2020.
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please open an issue or pull request.
-
-> **Note:** the library supports Python 3.10+, but the development lockfile
-> (`uv.lock`) resolves for **3.11+ only** — the dev toolchain has no patched
-> release that still supports 3.10. Use 3.11 or newer for `uv sync`; `pip
-> install -e ".[dev]"` on 3.10 is unaffected, and CI still tests 3.10.
-
-The project follows:
+Contributions are welcome! Please open an issue or pull request. The project follows:
 
 - **Formatting + Linting:** `ruff` / `ruff format`
 - **Type checking:** `mypy`

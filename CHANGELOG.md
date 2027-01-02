@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2027-01-02
 
 ### Security
 - Cleared 56 further advisories on `filelock` and `virtualenv` by dropping Python 3.10 (see **Removed**). A 3.10 resolution branch can only pin `filelock` 4.1.0, since every patched release (>= 4.2.1) requires Python >= 3.11; with 3.10 gone the lock resolves entirely to patched versions.

@@ -232,8 +232,8 @@ Resonance-Flow is the most complete end-to-end model in this ecosystem, dependin
 @software{resonance_flow,
   author  = {Elkins, George},
   title   = {Resonance-Flow: Differentiable protein structure prediction with NMR self-correction},
-  year    = {2026},
+  year    = {2027},
   url     = {https://github.com/elkins-lab/resonance-flow},
-  version = {0.1.4}
+  version = {0.2.0}
 }
 ```

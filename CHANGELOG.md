@@ -8,9 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Security
-- Constrained the lockfile's resolution to Python 3.11+ (`[tool.uv] environments`), clearing 56 further advisories on `filelock` and `virtualenv`. Relocking for the project's full 3.10+ range had introduced a Python 3.10 resolution branch, and every patched `filelock` (>= 4.2.1) requires Python >= 3.11, so that branch could only pin the vulnerable 4.1.0. The published package still supports 3.10 and CI still tests it; only `uv sync` for development now requires 3.11+.
+- Cleared 56 further advisories on `filelock` and `virtualenv` by dropping Python 3.10 (see **Removed**). A 3.10 resolution branch can only pin `filelock` 4.1.0, since every patched release (>= 4.2.1) requires Python >= 3.11; with 3.10 gone the lock resolves entirely to patched versions.
 - Relocked `uv.lock` to clear seven Dependabot advisories: certifi 2026.6.17 → 2026.11.20 (critical, GHSA-6q48-6c7w-9gw2), urllib3 2.7.0 → 2.8.1 (GHSA-8988-9cw3-xx77, GHSA-vxq7-64xx-v4gw, GHSA-gh4c-6fx4-qh6g), msgpack 1.2.1 → 1.2.4 (GHSA-j586-36cw-2gc2), mkdocs-material 9.7.6 → 9.8.3 (GHSA-xvg9-69gf-fjrf) and pymdown-extensions 11.0 → 14.1 (GHSA-gm37-52c6-37mw). All are development and documentation dependencies; none ship in the installed package.
 - mkdocstrings 1.0.4 → 1.0.8 and mkdocstrings-python 2.0.5 → 2.0.12, required by the pymdown-extensions upgrade: pymdown-extensions 14 changed `Highlight.__init__`, which breaks the docs build on older mkdocstrings.
+
+### Removed
+- **Support for Python 3.10.** `requires-python` is now `>=3.11`, and the 3.10 trove classifier and CI legs are gone. The dev and docs toolchain has no patched release that still supports 3.10 — every `filelock` >= 4.2.1 requires >= 3.11 — so keeping 3.10 meant either shipping known-vulnerable dev dependencies or maintaining a lockfile that did not cover the advertised range. Users on 3.10 can continue to install 0.1.4; pip will not offer them later releases.
 
 ### Fixed
 - **Packaging**: the build backend now requires `setuptools>=77`. The project uses a PEP 639 SPDX `license = "MIT"` string, which setuptools 61–76 rejects with a configuration error, so the declared `setuptools>=61.0` floor could not build the package.
@@ -31,7 +34,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed all claims that the steric clash loss and PBC support are "powered by `jax-md`". jax-md is not a dependency, is never imported, and PBC is implemented directly in JAX with the minimum-image convention. Dropped the leftover `jax_md.*` mypy override.
 
 ### Added
-- CI now tests Python 3.10, which `requires-python` has always advertised but the matrix never covered.
 - Trove classifiers for Python 3.13 and 3.14, both already tested in CI.
 - `build` and `twine` in the `dev` extra — `publish.sh` needs both.
 - Documented the rank-deficiency failure mode of the Saupe fit: fewer than five independent vector orientations (a collapsed or collinear Cα trace) makes the solve reproduce the data exactly, so `rdc_loss` returns ~0 with a zero gradient — a silent no-op rather than a good fit.
